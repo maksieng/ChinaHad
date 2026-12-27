@@ -1,0 +1,22 @@
+name: Build JAR
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Arrange files
+        run: |
+          mkdir -p gradle/wrapper src/main/java/dev/smoothbridge src/main/resources
+          if ls *.java >/dev/null 2>&1; then mv *.java src/main/java/dev/smoothbridge/; fi
+          if [ -f mcmod.info ]; then mv mcmod.info src/main/resources/; fi
+          if [ -f gradle-wrapper.jar ]; then mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/; fi
+      - run: bash gradlew build --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SmoothBridge-jar
+          path: build/libs/*.jar
